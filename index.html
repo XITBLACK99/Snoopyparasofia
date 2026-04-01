@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Sofía - Plan B Ultra Transparente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Poppins:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rosa-neon: #ff2d55;
+            --blanco-puro: #ffffff;
+            /* Máxima transparencia: 0.25 */
+            --glass-ultra: rgba(0, 0, 0, 0.25); 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body, html {
+            height: 100%; width: 100%;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('https://i.postimg.cc/dtQwZqqm/images-11.jpg') no-repeat center center; 
+            background-size: cover;
+            z-index: 0;
+            filter: brightness(0.8);
+        }
+
+        #mainCanvas {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 2;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            width: 85%;
+            max-width: 350px;
+            animation: floatingCard 6s ease-in-out infinite;
+        }
+
+        @keyframes floatingCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .glass-card {
+            position: relative;
+            background: var(--glass-ultra);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 45px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* ANIMACIÓN DE BORDE NEÓN */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--rosa-neon));
+            animation: rotateGlow 5s linear infinite;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        @keyframes rotateGlow {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Capa interna para control de transparencia */
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            inset: 2px; 
+            background: var(--glass-ultra);
+            border-radius: 28px;
+            z-index: -1;
+        }
+
+        .poema-container {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600; /* Letra un poco más gruesa para resaltar */
+            color: var(--blanco-puro);
+            line-height: 1.4;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Sombra extra fuerte para legibilidad sobre transparencia */
+            text-shadow: 0px 0px 15px rgba(0,0,0,1), 2px 2px 5px rgba(0,0,0,1);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 22px;
+            background-color: var(--rosa-neon);
+            margin-left: 5px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .header-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--rosa-neon);
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-shadow: 0px 0px 8px rgba(0,0,0,0.8);
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 2px;
+            text-shadow: 0px 0px 5px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-image"></div>
+    <canvas id="mainCanvas"></canvas>
+
+    <audio id="musica" src="miniña.mp3" loop></audio>
+
+    <div class="wrapper">
+        <div class="glass-card" onclick="handleTap()">
+            <div class="header-label" id="cap-txt">Atmósfera</div>
+            <div id="poema-txt" class="poema-container">
+                Toca para abrir mi universo...
+            </div>
+            <div class="footer-note">Hecho con amor para Sofía</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const audio = document.getElementById('musica');
+        let w, h, snow = [], hearts = [];
+
+        function init() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            snow = [];
+            for(let i=0; i<60; i++) {
+                snow.push({
+                    x: Math.random() * w, y: Math.random() * h,
+                    r: Math.random() * 1.5 + 0.5, s: Math.random() * 0.6 + 0.2,
+                    o: Math.random() * 0.4 + 0.2
+                });
+            }
+        }
+
+        class Heart {
+            constructor() {
+                this.x = w / 2;
+                this.y = h / 2 + 50;
+                this.size = 22;
+                this.speedY = -4;
+                this.opacity = 1;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = "#ff2d55";
+                ctx.shadowBlur = 10; ctx.shadowColor = "white";
+                ctx.beginPath();
+                ctx.moveTo(0,0);
+                ctx.bezierCurveTo(-this.size,-this.size,-this.size,this.size/2,0,this.size);
+                ctx.bezierCurveTo(this.size,this.size/2,this.size,-this.size,0,0);
+                ctx.fill();
+                ctx.restore();
+            }
+            update() { this.y += this.speedY; this.opacity -= 0.008; }
+        }
+
+        function animate() {
+            ctx.clearRect(0,0,w,h);
+            ctx.fillStyle = "white";
+            snow.forEach(p => {
+                ctx.globalAlpha = p.o;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+                p.y += p.s; if(p.y > h) p.y = -10;
+            });
+            hearts.forEach((h, i) => {
+                h.update(); h.draw();
+                if(h.opacity <= 0) hearts.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        let index = 0;
+        let typing = false;
+        const frases = [
+            "En un mundo lleno de caos, tú eres mi rincón de paz.",
+            "No te elegí, mi corazón simplemente te reconoció.",
+            "Eres la razón por la que siempre sonrío.",
+            "Si el mundo se detiene, que sea a tu lado.",
+            "Sofía, eres el capítulo más hermoso de mi vida.",
+            "No eres solo mi amor, eres mi hogar.",
+            "Contigo, el silencio es cómplice.",
+            "Cada día contigo es mi nuevo día favorito.",
+            "Mi lugar favorito es donde estés tú.",
+            "Te amo hoy, mañana y siempre. ❤️"
+        ];
+
+        function typeWriter(text) {
+            typing = true;
+            let i = 0;
+            const el = document.getElementById('poema-txt');
+            function step() {
+                if(i < text.length) {
+                    el.innerHTML = text.substring(0, i+1) + '<span class="cursor"></span>';
+                    i++;
+                    setTimeout(step, 60);
+                } else {
+                    el.innerHTML = text;
+                    typing = false;
+                }
+            }
+            step();
+        }
+
+        function handleTap() {
+            if(audio.paused) audio.play();
+            if(typing) return;
+            hearts.push(new Heart());
+            if(index < frases.length) {
+                document.getElementById('cap-txt').innerText = `Capítulo ${String(index+1).padStart(2, '0')}`;
+                typeWriter(frases[index]);
+                index++;
+            }
+        }
+
+        window.addEventListener('resize', init);
+        init(); animate();
+    </script>
+</body>
+</html>
